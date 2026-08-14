@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECO-CIDADE: Gestão de Resíduos</title>
+    <!-- Font Awesome para Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. VARIÁVEIS DE CORES E ESTILOS GERAIS
+           ========================================================================== */
+        :root {
+            --bg-main: #eef5f0;
+            --bg-card: #ffffff;
+            --primary: #2d6a4f;
+            --primary-hover: #1b4332;
+            --accent-green: #52b788;
+            --accent-light: #d8f3dc;
+            --status-green: #2a9d8f;
+            --status-yellow: #e9c46a;
+            --status-red: #e76f51;
+            --text-dark: #2b2d42;
+            --text-muted: #6c757d;
+            --border-color: #e0e0e0;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ==========================================================================
+           2. TELA DE LOGIN
+           ========================================================================== */
+        .login-container {
+            background-color: var(--bg-card);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .login-logo {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .login-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent-green);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-login:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* ==========================================================================
+           3. PAINEL PRINCIPAL (DASHBOARD)
+           ========================================================================== */
+        .dashboard-container {
+            display: none; /* Escondido por padrão até fazer login */
+            width: 100%;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        /* Header / Topbar */
+        .topbar {
+            background-color: var(--bg-card);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-main);
+            padding: 8px 16px;
+            border-radius: 20px;
+            width: 300px;
+            gap: 10px;
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--accent-green);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Dashboard Content Layout */
+        .dashboard-content {
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Card do Mapa Urbano */
+        .map-card {
+            grid-column: span 2;
+            height: 380px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mock-map {
+            width: 100%;
+            height: 100%;
+            background-color: #e3ebd3; /* Tom de verde para áreas urbanas/parques */
+            border-radius: var(--radius-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Desenho de Ruas e Quarteirões */
+        .map-city-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, #ffffff 18px, transparent 18px),
+                linear-gradient(to bottom, #ffffff 18px, transparent 18px);
+            background-size: 80px 70px;
+        }
+
+        /* Trajeto do Caminhão */
+        .map-route-line {
+            position: absolute;
+            top: 50px;
+            left: 80px;
+            width: 70%;
+            height: 200px;
+            border: 5px dashed var(--accent-green);
+            border-radius: 20px;
+            box-shadow: 0 0 10px rgba(82, 183, 136, 0.4);
+        }
+
+        /* Pinos de GPS no Mapa */
+        .map-pin {
+            position: absolute;
+            padding: 8px 12px;
+            background: white;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 2;
+        }
+
+        .map-pin::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 6px 6px 0;
+            border-style: solid;
+            border-color: #ffffff transparent;
+        }
+
+        /* Indicadores */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .metric-box {
+            background-color: var(--bg-main);
+            padding: 15px;
+            border-radius: var(--radius-md);
+        }
+
+        .metric-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 5px;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Gráfico Simulado de Composição de Resíduos */
+        .progress-bar-container {
+            margin-top: 15px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        /* Alertas de Manutenção */
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+
+        .alert-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .alert-icon.warning { background-color: #fef3c7; color: #d97706; }
+        .alert-icon.danger { background-color: #fee2e2; color: #dc2626; }
+
+        .alert-text strong { display: block; font-size: 0.85rem; }
+        .alert-text span { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Tabela de Atividades */
+        .table-card {
+            grid-column: span 3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 15px;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background-color: var(--bg-main);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        tr {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success { background-color: #d1fae5; color: #065f46; }
+        .badge-warning { background-color: #fef3c7; color: #92400e; }
+
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            background-color: var(--accent-light);
+            color: var(--primary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .btn-action:hover {
+            background-color: var(--accent-green);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================================================
+          TELA DE LOGIN
+         ========================================================================== -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-logo">
+            <i class="fa-solid fa-leaf"></i>
+        </div>
+        <h1 class="login-title">ECO-CIDADE</h1>
+        <p class="login-subtitle">Gestão de Resíduos e Coleta Seletiva</p>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Nome de Usuário</label>
+                <input type="text" id="username" placeholder="Digite seu nome..." required>
+            </div>
+            <div class="form-group">
+                <label for="password">Senha</label>
+                <input type="password" id="password" placeholder="Digite sua senha..." required>
+            </div>
+            <button type="submit" class="btn-login">Entrar no Sistema</button>
+        </form>
+    </div>
+
+    <!-- ==========================================================================
+          PAINEL PRINCIPAL (DASHBOARD)
+         ========================================================================== -->
+    <div class="dashboard-container" id="dashboardScreen">
+        
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="brand">
+                <i class="fa-solid fa-recycle"></i>
+                <span>ECO-CIDADE</span>
+            </div>
+
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass" style="color: var(--text-muted);"></i>
+                <input type="text" placeholder="Buscar pontos, rotas ou relatórios...">
+            </div>
+
+            <div class="user-profile">
+                <div class="user-info">
+                    <div class="user-name" id="displayUserName">Nome do Usuário</div>
+                    <div class="user-role">Gestor Urbano</div>
+                </div>
+                <div class="avatar" id="displayAvatar">U</div>
+            </div>
+        </header>
+
+        <!-- Conteúdo do Dashboard -->
+        <main class="dashboard-content">
+            
+            <!-- Card do Mapa de Cidade -->
+            <div class="card map-card">
+                <div class="card-title">
+                    <span><i class="fa-solid fa-route" style="color: var(--primary);"></i> Rotas e Frota em Tempo Real</span>
+                    <button class="btn-action"><i class="fa-solid fa-wand-magic-sparkles"></i> Otimizar Rotas</button>
+                </div>
+                
+                <div class="mock-map">
+                    <!-- Malha de Ruas Urbanas -->
+                    <div class="map-city-grid"></div>
+                    
+                    <!-- Linha da Rota -->
+                    <div class="map-route-line"></div>
+                    
+                    <!-- Pinos do Mapa -->
+                    <div class="map-pin" style="top: 38px; left: 70px;">
+                        <i class="fa-solid fa-truck-front" style="color: var(--primary); font-size: 1rem;"></i> 
+                        <span>Caminhão #03</span>
+                    </div>
+                    
+                    <div class="map-pin" style="top: 100px; right: 100px;">
+                        <i class="fa-solid fa-trash-can" style="color: var(--status-green); font-size: 0.9rem;"></i> 
+                        <span>Lixeira OK</span>
+                    </div>
+
+                    <div class="map-pin" style="bottom: 80px; right: 180px;">
+                        <i class="fa-solid fa-trash-can" style="color: var(--status-red); font-size: 0.9rem;"></i> 
+                        <span>Lixeira 95% Cheia</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card de Alertas Operacionais -->
+            <div class="card">
+                <div class="card-title">
+                    <span><i class="fa-solid fa-triangle-exclamation" style="color: var(--status-red);"></i> Alertas Operacionais</span>
+                </div>
+                
+                <div class="alert-item">
+                    <div class="alert-icon danger">
+                        <i class="fa-solid fa-trash"></i>
+                    </div>
+                    <div class="alert-text">
+                        <strong>Lixeira #45-A Cheia</strong>
+                        <span>Rua das Flores - Limite atingido</span>
+                    </div>
+                </div>
+
+                <div class="alert-item">
+                    <div class="alert-icon warning">
+                        <i class="fa-solid fa-truck-medical"></i>
+                    </div>
+                    <div class="alert-text">
+                        <strong>Caminhão #07</strong>
+                        <span>Manutenção preventiva pendente</span>
+                    </div>
+                </div>
+
+                <div class="alert-item">
+                    <div class="alert-icon warning">
+                        <i class="fa-solid fa-trash"></i>
+                    </div>
+                    <div class="alert-text">
+                        <strong>Lixeira #12-B</strong>
+                        <span>Bateria do sensor fraca (15%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card de Indicadores (Métricas) -->
+            <div class="card">
+                <div class="card-title">
+                    <span><i class="fa-solid fa-chart-line" style="color: var(--primary);"></i> Métricas do Dia</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-label">Emissões Evitadas</div>
+                        <div class="metric-value">+42%</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Economia Circular</div>
+                        <div class="metric-value">R$ 12k</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px;" class="metric-box">
+                    <div class="metric-label">Participação Cidadã</div>
+                    <div class="metric-value">+12% <span style="font-size: 0.7rem; font-weight: normal;">este mês</span></div>
+                </div>
+            </div>
+
+            <!-- Card de Composição dos Resíduos -->
+            <div class="card">
+                <div class="card-title">
+                    <span><i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i> Tipos de Resíduos</span>
+                </div>
+                
+                <div class="progress-bar-container">
+                    <div class="progress-label">
+                        <span>Recicláveis</span>
+                        <span>54%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 54%; background-color: var(--status-green);"></div>
+                    </div>
+
+                    <div class="progress-label">
+                        <span>Orgânicos</span>
+                        <span>30%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 30%; background-color: #4895ef;"></div>
+                    </div>
+
+                    <div class="progress-label">
+                        <span>Lixo Comum</span>
+                        <span>16%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 16%; background-color: #7209b7;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela de Histórico de Coletas -->
+            <div class="card table-card">
+                <div class="card-title">
+                    <span><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i> Registros de Coleta Recentes</span>
+                    <button class="btn-action">Ver Todos</button>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Local/Rua</th>
+                            <th>Horário</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Rua das Flores, nº 120</td>
+                            <td>09:05</td>
+                            <td><span class="badge badge-success">No Prazo</span></td>
+                            <td><button class="btn-action">Detalhes</button></td>
+                        </tr>
+                        <tr>
+                            <td>Av. Central, Ponto #4</td>
+                            <td>09:11</td>
+                            <td><span class="badge badge-warning">Atrasado</span></td>
+                            <td><button class="btn-action">Reorganizar</button></td>
+                        </tr>
+                        <tr>
+                            <td>Praça dos Três Poderes</td>
+                            <td>09:20</td>
+                            <td><span class="badge badge-success">No Prazo</span></td>
+                            <td><button class="btn-action">Detalhes</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         4. SCRIPT (LÓGICA DO LOGIN E INTERAÇÃO)
+         ========================================================================== -->
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const loginScreen = document.getElementById('loginScreen');
+        const dashboardScreen = document.getElementById('dashboardScreen');
+        const displayUserName = document.getElementById('displayUserName');
+        const displayAvatar = document.getElementById('displayAvatar');
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // Impede o recarregamento da página
+
+            const usernameInput = document.getElementById('username').value;
+
+            if (usernameInput.trim() !== "") {
+                // Esconde a tela de login
+                loginScreen.style.display = 'none';
+
+                // Mostra a tela do Dashboard
+                dashboardScreen.style.display = 'flex';
+
+                // Muda o alinhamento do body para ocupar a tela inteira
+                document.body.style.alignItems = 'stretch';
+
+                // Atualiza o nome digitado na Topbar
+                displayUserName.textContent = usernameInput;
+
+                // Define a primeira letra do nome como avatar
+                displayAvatar.textContent = usernameInput.charAt(0).toUpperCase();
+            }
+        });
+    </script>
+</body>
+</html>
